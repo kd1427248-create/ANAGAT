@@ -8,22 +8,22 @@
 :root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);--ink2:light-dark(#6e6e73,#98989d);--sep:light-dark(#e3e3e8,#2f2f32);--fill:light-dark(#ececf1,#2c2c2e);--blue:light-dark(#0071e3,#0a84ff);--green:light-dark(#248a3d,#30d158);--orange:light-dark(#c25100,#ff9f0a);--red:light-dark(#d70015,#ff453a);--bar:light-dark(rgba(250,250,252,.82),rgba(22,22,24,.82));--shadow:light-dark(0 1px 2px rgba(0,0,0,.04),none),light-dark(0 8px 24px rgba(0,0,0,.05),none)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Noto Sans JP","Noto Sans Myanmar",sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:430px;margin:0 auto;padding:20px 16px 112px}
-main.enter{animation:in .28s ease-out}
-@keyframes in{from{opacity:0;transform:translateY(8px)}}
+main{max-width:430px;margin:0 auto;padding:16px 16px 96px}
+main.enter{animation:in .15s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
 .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--blue);margin:0}
-h1{font-size:30px;line-height:1.25;letter-spacing:-.01em;margin:4px 0 8px;text-wrap:balance}
-h2{font-size:13px;color:var(--ink2);margin:28px 4px 4px;font-weight:600}
+h1{font-size:24px;line-height:1.35;margin:4px 0;text-wrap:balance}
+h2{font-size:13px;color:var(--ink2);margin:20px 4px 0;font-weight:600}
 p{margin:4px 0}
 .sub{color:var(--ink2);font-size:14px}
-.card{background:var(--card);border-radius:18px;padding:16px;margin-top:12px;overflow-wrap:anywhere;box-shadow:var(--shadow)}
+.card{background:var(--card);border-radius:14px;padding:13px 14px;margin-top:8px;overflow-wrap:anywhere;box-shadow:var(--shadow)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sp{flex:1}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;border-radius:12px;background:var(--fill);padding:9px 14px;min-height:40px;cursor:pointer;transition:transform .12s,background .2s,opacity .2s}
 button:active:not(:disabled){transform:scale(.97)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
-button.main{display:block;width:100%;min-height:52px;border-radius:16px;background:var(--blue);color:#fff;font-weight:600;margin-top:16px}
+button.main{display:block;width:100%;min-height:48px;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;margin-top:16px}
 button.main:disabled{background:var(--fill);color:var(--ink2);cursor:default}
 button.link{background:none;color:var(--blue);padding:6px 4px;margin-right:12px}
 .seg{display:flex;gap:4px;background:var(--fill);border-radius:14px;padding:3px;margin-top:8px}
@@ -79,11 +79,32 @@ nav button{flex:1;max-width:140px;background:none;color:var(--ink2);font-size:11
 nav button.on{background:none;color:var(--blue);font-weight:700}
 nav svg{width:24px;height:24px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.brand{font-weight:800;letter-spacing:.12em;color:var(--blue);font-size:14px}
+.lead{color:var(--ink2);font-size:14px;margin:0 0 8px}
+.big{font-size:18px;font-weight:700;margin-top:6px}
+.list{background:var(--card);border-radius:14px;margin-top:8px;overflow:hidden;box-shadow:var(--shadow)}
+.feat{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border-radius:0;padding:12px 14px}
+.feat+.feat{border-top:1px solid var(--sep)}
+.tile{flex:none;width:38px;height:38px;border-radius:10px;color:#fff;display:grid;place-items:center}
+.tile svg{width:22px;height:22px}
+.ft{flex:1;line-height:1.4}
+.ft b{display:block;font-size:15px}
+.ft small{display:block;font-size:12px;color:var(--ink2)}
+.chev{color:var(--ink2);font-size:20px}
+button.sec{display:block;width:100%;margin-top:10px;background:color-mix(in srgb,var(--blue) 13%,transparent);color:var(--blue);font-weight:600}
+summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.tl .num{margin-top:19px}
+.tl li:not(:last-child)::before{top:38px;bottom:-10px}
+.ring{width:64px;height:64px}
+.mic{width:76px;height:76px}
+#clock{font-size:26px}
+.bubble{font-size:16px}
 </style>
 </head>
 <body>
 <main id="app"></main>
-<nav id="nav" hidden></nav>
+<nav id="nav"></nav>
 <script>
 const STEPS=[
  ['自己分析','頑張ったことと、日本で働きたい理由を書き出す','最初は完璧でなくて大丈夫。アルバイトの話でも評価されました。'],
@@ -122,9 +143,9 @@ const KEY='anagat-v1';
 let S={diag:null,extra:[],notes:[],plans:[],lang:'my'};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let mtab='notes',tab='road',cat='すべて',qi=0,answer='',fb=null,rec=null,sec=0,timer=null,draft=STEPS.map(()=>null);
+let mtab='notes',tab='home',cat='すべて',qi=0,answer='',fb=null,rec=null,sec=0,timer=null,draft=STEPS.map(()=>null);
 const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const ICON={road:svg('<path d="M5 21V4h11l-2 4 2 4H5"/>'),mic:svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),memo:svg('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'),stop:svg('<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>')};
+const ICON={home:svg('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'),lang:svg('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),road:svg('<path d="M5 21V4h11l-2 4 2 4H5"/>'),mic:svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),memo:svg('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'),stop:svg('<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>')};
 const seg=(a,items,cur)=>`<div class="seg">${items.map(([k,v])=>`<button data-a="${a}" data-v="${k}" class="${cur===k?'on':''}" aria-pressed="${cur===k}">${v}</button>`).join('')}</div>`;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -135,24 +156,30 @@ function stopRec(){if(rec){rec.onend=null;rec.onresult=null;rec.stop();rec=null}
 function go(t){stopRec();tab=t;render();scrollTo(0,0)}
 
 const V={
- diag:()=>{const n=draft.filter(v=>v).length;return `<p class="eyebrow">ANAGAT</p><h1>今の状況を<br>教えてください</h1><p class="sub">就活の不安を、ひとつずつ小さくします。</p>
+ home:()=>{const now=S.diag?S.diag.findIndex(v=>v!=='済'):-1;
+  const F=[['road','road','#e8590c','診断とロードマップ','6つの質問で「今ここ」が分かる'],['prac','mic','#0071e3','面接ボイス練習','声で答えて練習できる'],[fb?'fb':'prac','lang','#6e56cf','母語フィードバック','答えたあと、直すところを母語で読める'],['memo','memo','#248a3d','メモと活動記録','答えと会社の予定を残せる']];
+  return `<div class="brand">ANAGAT</div><h1>就活の不安を、<br>ひとつずつ小さくする</h1><p class="lead">IT就活をする留学生のための練習アプリです。</p>
+  ${now>=0?`<div class="card nowcard"><span class="pill o">今ここ</span><p class="big">${STEPS[now][0]}</p><p class="sub">次の一歩：${STEPS[now][1]}</p></div>`:''}
+  <h2>できること</h2><div class="list">${F.map(f=>`<button class="feat" data-a="tab" data-v="${f[0]}"><span class="tile" style="background:${f[2]}">${ICON[f[1]]}</span><span class="ft"><b>${f[3]}</b><small>${f[4]}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>
+  ${S.diag?'':'<button class="main" data-a="tab" data-v="road">まず診断する（1分）</button>'}`},
+ diag:()=>{const n=draft.filter(v=>v).length;return `<h1>今の状況を教えてください</h1><p class="lead">6つに答えると、次にやることが分かります。</p>
   <div class="prog"><i style="width:${n/STEPS.length*100}%"></i></div><p class="sub">${n} / ${STEPS.length}</p>
   ${STEPS.map((s,i)=>`<div class="card"><div class="q"><span class="num">${i+1}</span>${s[0]}</div>${`<div class="seg">${['済','途中','未'].map(v=>`<button data-a="pick" data-i="${i}" data-v="${v}" class="${draft[i]===v?'on':''}" aria-pressed="${draft[i]===v}">${v}</button>`).join('')}</div>`}</div>`).join('')}
   <button class="main" data-a="done" ${draft.includes(null)?'disabled':''}>ロードマップを見る</button>`},
  road:()=>{const now=S.diag.findIndex(v=>v!=='済');const n=S.diag.filter(v=>v==='済').length;const C=2*Math.PI*36;
-  return `<p class="eyebrow">ROADMAP</p><h1>ロードマップ</h1>
+  return `<h1>ロードマップ</h1><p class="lead">今の位置と、次の一歩が分かります。</p>
   <div class="card hero"><svg class="ring" viewBox="0 0 84 84" role="img" aria-label="${n}/${STEPS.length} 完了"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-n/STEPS.length)}" transform="rotate(-90 42 42)" ${n?'':'style="opacity:0"'}/><text x="42" y="49" text-anchor="middle">${n}/${STEPS.length}</text></svg><div><p><b>${n===STEPS.length?'すべて完了です':n?'順調に進んでいます':'ここから始めましょう'}</b></p><p class="sub">ひとつずつで大丈夫です。</p></div></div>
   ${now<0?'':`<div class="card nowcard"><span class="pill o">今ここ</span><p style="font-size:20px;font-weight:700;margin-top:8px">${STEPS[now][0]}</p><p class="sub">次の一歩：${STEPS[now][1]}</p><button class="main" data-a="tab" data-v="prac">面接の練習をする</button></div>`}
-  <h2>全体の流れ</h2><ol class="tl">${STEPS.map((s,i)=>{const c=S.diag[i]==='済'?'done':i===now?'now':'';return `<li class="${c}"><span class="num">${c==='done'?'✓':i+1}</span><div class="card"><div class="row"><b>${s[0]}</b><span class="sp"></span><span class="pill ${c==='done'?'g':c==='now'?'o':''}">${i===now?'今ここ':S.diag[i]}</span></div><p class="sub">${s[1]}</p><p class="quote">先輩の例：${s[2]}</p></div></li>`}).join('')}</ol>
+  <h2>全体の流れ（タップで詳しく）</h2><ol class="tl">${STEPS.map((s,i)=>{const c=S.diag[i]==='済'?'done':i===now?'now':'';return `<li class="${c}"><span class="num">${c==='done'?'✓':i+1}</span><details class="card" ${i===now?'open':''}><summary><b>${s[0]}</b><span class="sp"></span><span class="pill ${c==='done'?'g':c==='now'?'o':''}">${i===now?'今ここ':S.diag[i]}</span></summary><p class="sub">${s[1]}</p><p class="quote">先輩の例：${s[2]}</p></details></li>`}).join('')}</ol>
   <button class="link" data-a="rediag">診断をやり直す</button>`},
  prac:()=>{const list=questions();if(qi>=list.length)qi=0;const q=list[qi];const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  return `<p class="eyebrow">PRACTICE</p><h1>面接ボイス練習</h1>${seg('cat',['すべて','基本','技術','追加'].map(c=>[c,c]),cat)}
+  return `<h1>面接ボイス練習</h1><p class="lead">声か文字で答えると、母語でフィードバックが読めます。</p>${seg('cat',['すべて','基本','技術','追加'].map(c=>[c,c]),cat)}
   ${q?`<p class="sub" style="margin-top:16px">質問 ${qi+1} / ${list.length}　<span class="pill">${q[0]}</span></p><div class="ask"><span class="ava">面接</span><div class="bubble">${esc(q[1])}</div></div>
   <div class="stagebox"><div id="clock">${mmss()}</div>${SR?`<button class="mic ${rec?'rec':''}" data-a="mic" aria-label="${rec?'録音を止める':'声で答える'}">${rec?ICON.stop:ICON.mic}</button><p class="sub">${rec?'聞いています… 押すと止まります':'押して声で答える'}</p>`:'<p class="sub">このブラウザは音声入力に対応していません。下に入力してください。</p>'}<p class="sub" id="micmsg" role="status"></p></div>
   <textarea id="ans" aria-label="あなたの答え" placeholder="ここに答えの文字が出ます。直接入力もできます。">${esc(answer)}</textarea>
   <button class="main" data-a="fb">フィードバックを見る</button>
   <div style="text-align:center"><button class="link" data-a="next">次の質問へ ›</button></div>`:'<div class="card empty sub">このカテゴリの質問はまだありません。下で追加してください。</div>'}
-  <h2>自分の質問を追加（会社ごとの準備に）</h2><div class="card"><input id="newq" aria-label="追加する質問" placeholder="例：株式会社〇〇の一次面接の質問"><button class="main" data-a="addq">追加する</button></div>
+  <h2>自分の質問を追加（会社ごとの準備に）</h2><div class="card"><input id="newq" aria-label="追加する質問" placeholder="例：株式会社〇〇の一次面接の質問"><button class="sec" data-a="addq">追加する</button></div>
   <p class="sub">音声入力はブラウザの機能を使います。ブラウザによっては音声が提供元に送られます。</p>`},
  fb:()=>{const L=S.lang,good=[],fix=[];RULES.forEach(r=>(r[0](fb.a)?good:fix).push(r[0](fb.a)?r[1]:r[2]));
   const list=(a,c,m)=>a.map(g=>`<div class="point ${c}"><i>${m}</i><div lang="${L}">${g[L]}</div></div>`).join('')||'<p class="sub">—</p>';
@@ -166,7 +193,7 @@ const V={
   <h2>面接官の深掘り質問</h2><div class="ask"><span class="ava">面接</span><div class="bubble">${esc(fb.deep)}</div></div>
   <button class="main" data-a="keep" ${fb.saved?'disabled':''}>${fb.saved?'✓ メモに保存しました':'メモに保存する'}</button>
   <p class="sub">この版の判定は、長さ・理由・具体例・文末を見る簡単なルールです（AIは未接続）。</p>`},
- memo:()=>`<p class="eyebrow">NOTES</p><h1>メモと活動記録</h1>${seg('mtab',[['notes','質問と答え'],['plans','予定'],['words','言葉']],mtab)}${M[mtab]()}`};
+ memo:()=>`<h1>メモと活動記録</h1><p class="lead">答え、会社の予定、面接の言葉をまとめて見られます。</p>${seg('mtab',[['notes','質問と答え'],['plans','予定'],['words','言葉']],mtab)}${M[mtab]()}`};
 const M={
  notes:()=>[...S.notes].sort((a,b)=>b.pin-a.pin).map(n=>`<div class="card">${n.pin?'<span class="pill o">固定</span>':''}<p><b>${esc(n.q)}</b></p><p class="sub">${esc(n.a)}</p><button class="link" data-a="pin" data-i="${n.id}">${n.pin?'固定を外す':'上に固定'}</button><button class="link" data-a="del" data-k="notes" data-i="${n.id}">削除</button></div>`).join('')||'<div class="card empty"><p><b>まだメモがありません</b></p><p class="sub">面接練習のあとに保存できます。</p><button class="main" data-a="tab" data-v="prac">練習する</button></div>',
  plans:()=>`${[...S.plans].sort((a,b)=>a.date.localeCompare(b.date)).map(p=>`<div class="card"><div class="row"><b>${esc(p.name)}</b><span class="sp"></span><button data-a="toggle" data-i="${p.id}" class="pill ${p.done?'g':'o'}">${p.done?'✓ 済':'予定'}</button></div><p class="sub">${esc(p.type)}　${esc(p.date)}</p><button class="link" data-a="del" data-k="plans" data-i="${p.id}">削除</button></div>`).join('')}
@@ -175,10 +202,9 @@ const M={
 
 let shown='';
 function render(){
- const t=S.diag?tab:'diag';const m=$('app');m.innerHTML=V[t]();
+ const t=tab==='road'&&!S.diag?'diag':tab;const m=$('app');m.innerHTML=V[t]();
  const key=t+(t==='memo'?mtab:'');if(key!==shown){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');shown=key}
- $('nav').hidden=!S.diag;
- $('nav').innerHTML=[['road','ロードマップ','road'],['prac','面接練習','mic'],['memo','メモ','memo']].map(([k,v,ic])=>`<button data-a="tab" data-v="${k}" class="${(t==='fb'?'prac':t)===k?'on':''}">${ICON[ic]}${v}</button>`).join('');
+ $('nav').innerHTML=[['home','ホーム','home'],['road','ロードマップ','road'],['prac','面接練習','mic'],['memo','メモ','memo']].map(([k,v,ic])=>`<button data-a="tab" data-v="${k}" class="${(t==='fb'?'prac':t==='diag'?'road':t)===k?'on':''}">${ICON[ic]}${v}</button>`).join('');
 }
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const A={
