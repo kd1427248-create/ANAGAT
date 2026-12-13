@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>就活アプリ モック</title>
+<style>
+/* VOICE everyday, calm and refined: a study companion that never shouts
+   IDEA a native iPhone app, built the way Apple's own apps are (Reminders, Fitness, Settings)
+   PICTURE the phone screen itself, working: diagnosis, today with a progress ring, roadmap, Japanese check
+   COLOUR grouped grey ground, white cards, system blue for actions, orange for "now", green for done
+   TYPE the system font (SF Pro / Hiragino Sans), large bold titles, 17px body
+   LAYOUT laptop: one phone centred on a soft grey stage; phone: the app fills the screen */
+:root{color-scheme:light dark;--stage:light-dark(#f5f5f7,#000);--gbg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#f2f2f7,#2c2c2e);--sep:light-dark(rgba(60,60,67,.22),rgba(84,84,88,.65));--ink:light-dark(#000,#fff);--ink2:light-dark(rgba(60,60,67,.62),rgba(235,235,245,.62));--ink3:light-dark(rgba(60,60,67,.32),rgba(235,235,245,.32));--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.26));--blue:light-dark(#007aff,#0a84ff);--green:light-dark(#34c759,#30d158);--orange:light-dark(#ff9500,#ff9f0a);--bar:light-dark(rgba(249,249,249,.92),rgba(24,24,26,.92))}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--ink);font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.stage{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 16px}
+.cap{margin:0;text-align:center;font-size:15px;color:var(--ink2)}
+.cap b{display:block;font-size:21px;color:var(--ink);font-weight:600;letter-spacing:-.01em}
+.phone{width:393px;max-width:100%;height:min(852px,calc(100vh - 120px));min-height:640px;background:var(--gbg);border-radius:56px;border:12px solid #1d1d1f;box-shadow:0 0 0 1.5px light-dark(#c7c7cc,#3a3a3c),0 30px 60px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:118px;height:34px;border-radius:20px;background:#000;z-index:6}
+.status{flex:none;height:50px;display:flex;justify-content:space-between;align-items:center;padding:6px 26px 0 34px;font-weight:600;font-size:16px}
+.tag{font-size:11px;font-weight:500;color:var(--ink2);background:var(--fill);padding:4px 8px;border-radius:99px}
+.wrap{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.scr{display:none;padding:4px 16px 32px}
+.scr.on{display:block}
+.nav{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.back{background:none;border:0;color:var(--blue);font-size:17px;padding:8px 8px 8px 0;cursor:pointer;display:flex;align-items:center;gap:2px}
+.back svg{width:12px;height:20px}
+.count{font-size:15px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.date{margin:8px 0 0;font-size:13px;font-weight:600;color:var(--ink2)}
+h1{font-size:32px;line-height:1.18;font-weight:700;letter-spacing:-.015em;margin:2px 0 6px;text-wrap:balance}
+.lead{margin:0;color:var(--ink2);font-size:15px}
+.sh{font-size:13px;color:var(--ink2);margin:26px 16px 7px}
+.foot-note{font-size:13px;color:var(--ink2);margin:8px 16px 0}
+.group{background:var(--card);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:11px 16px;background:none;border:0;text-align:left;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:var(--in,16px);right:0;height:1px;transform:scaleY(.5);background:var(--sep)}
+button.row{cursor:pointer}
+button.row:active{background:var(--fill)}
+.opt span:first-child{flex:1}
+.tick{flex:none;width:20px;height:20px;position:relative}
+.opt[aria-pressed=true] .tick::after{content:"";position:absolute;left:5px;top:1px;width:7px;height:13px;border:solid var(--blue);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.prog{height:4px;border-radius:99px;background:var(--fill);overflow:hidden;margin:4px 0 18px}
+.prog i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .35s ease}
+.btn{display:block;width:100%;border:0;border-radius:14px;min-height:50px;padding:13px 20px;font-size:17px;font-weight:600;background:var(--blue);color:#fff;cursor:pointer}
+.btn:disabled{background:var(--fill);color:var(--ink3);cursor:default}
+.btn.tint{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.mt{margin-top:24px}
+button:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
+.load{min-height:540px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px}
+.spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--fill);border-top-color:var(--ink2);animation:sp .9s linear infinite;margin-bottom:18px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.load h1{font-size:22px}
+.steps{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px;text-align:left}
+.steps li{display:flex;gap:10px;align-items:center;color:var(--ink3);font-size:15px;transition:color .3s}
+.steps li::before{content:"";width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;flex:none}
+.steps li.on{color:var(--ink)}
+.steps li.on::before{border-color:var(--green);background:var(--green);box-shadow:inset 0 0 0 4px var(--card)}
+.sum{display:flex;align-items:center;gap:16px;padding:16px}
+.ring{flex:none;width:68px;height:68px}
+.ring circle{fill:none;stroke-width:8}
+.ring .bg{stroke:var(--fill)}
+.ring .fg{stroke:var(--green);stroke-linecap:round;transition:stroke-dashoffset .5s ease;transform:rotate(-90deg);transform-origin:50% 50%}
+.sum b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.sum span{color:var(--ink2);font-size:15px}
+.task{align-items:flex-start;--in:52px}
+.chk{flex:none;width:24px;height:24px;margin-top:1px;border-radius:50%;border:1.5px solid var(--ink3);background:none;cursor:pointer;position:relative;padding:0}
+.chk::before{content:"";position:absolute;inset:-10px}
+.chk[aria-pressed=true]{border-color:var(--blue);background:var(--blue)}
+.chk[aria-pressed=true]::after{content:"";position:absolute;left:7.5px;top:3.5px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.tx{flex:1}
+.tx p{margin:0}
+.task.done .tx p{color:var(--ink2)}
+.meta{font-size:13px;color:var(--ink2);margin-top:2px}
+.link{background:none;border:0;padding:6px 0 0;color:var(--blue);font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.ok{display:flex;gap:12px;align-items:center;padding:14px 16px;margin-top:12px}
+.ok[hidden]{display:none}
+.ok .ic{flex:none;width:32px;height:32px;border-radius:50%;background:var(--green);position:relative}
+.ok .ic::after{content:"";position:absolute;left:11.5px;top:7px;width:7px;height:13px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.ok b{display:block;font-weight:600}
+.ok span{font-size:15px;color:var(--ink2)}
+.tile{flex:none;width:30px;height:30px;border-radius:8px;background:var(--orange);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.chev{flex:none;width:8px;height:14px;color:var(--ink3)}
+.rowtx{flex:1}
+.rowtx small{display:block;font-size:13px;color:var(--ink2)}
+.road{list-style:none;padding:0;margin:20px 0 0;position:relative}
+.road::before{content:"";position:absolute;left:11px;top:22px;bottom:22px;width:2px;border-radius:2px;background:var(--fill)}
+.road>li{position:relative;padding-left:40px;margin-bottom:8px}
+.dot{position:absolute;left:0;top:12px;width:24px;height:24px;border-radius:50%;background:var(--card);border:1.5px solid var(--ink3);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--ink2)}
+.road li.done .dot{background:var(--green);border-color:var(--green);color:#fff}
+.road li.now .dot{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 0 0 5px color-mix(in srgb,var(--orange) 22%,transparent)}
+.shead{width:100%;background:none;border:0;text-align:left;padding:12px 0;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.shead b{font-weight:600}
+.road li.done .shead b{color:var(--ink2);font-weight:500}
+.shead span{font-size:13px;color:var(--ink2);white-space:nowrap}
+.now-badge{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;color:var(--orange);background:color-mix(in srgb,var(--orange) 14%,transparent);padding:1px 8px;border-radius:99px;vertical-align:2px}
+.sbody{padding:14px 16px;margin-bottom:6px}
+.sbody ul{margin:0;padding-left:1.1em;font-size:15px}
+.sbody li+li{margin-top:2px}
+.adv{background:var(--card2);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
+.who{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:linear-gradient(#a5abb8,#858994);color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px}
+.who b{font-weight:600}
+.who small{display:block;color:var(--ink2);font-size:12px;line-height:1.35}
+.adv p{margin:0}
+textarea{display:block;width:100%;min-height:220px;border:0;padding:12px 16px;font-family:inherit;font-size:17px;line-height:1.55;background:var(--card);color:var(--ink);resize:vertical;border-radius:12px}
+.out{white-space:pre-wrap;padding:12px 16px;font-size:16px;line-height:1.75}
+.out mark{background:color-mix(in srgb,var(--orange) 24%,transparent);color:inherit;border-radius:4px;padding:1px 2px}
+.why{flex-direction:column;align-items:flex-start;gap:2px}
+.why b{font-weight:600;font-size:16px}
+.why span{font-size:15px;color:var(--ink2)}
+.res[hidden]{display:none}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);padding:6px 0 18px}
+.tabs[hidden]{display:none}
+.tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:500;color:var(--ink2);cursor:pointer;min-height:48px;padding-top:4px}
+.tab svg{width:26px;height:26px}
+.tab.on{color:var(--blue)}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.32);display:flex;align-items:flex-end;z-index:5}
+.sheet[hidden]{display:none}
+.panel{background:var(--gbg);width:100%;border-radius:14px 14px 0 0;padding:8px 16px 28px;max-height:82%;overflow:auto}
+.panel .adv{background:var(--card)}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--ink3);margin:0 auto 14px}
+.panel h3{font-size:22px;font-weight:700;margin:0 0 2px;letter-spacing:-.01em}
+@media(max-width:500px){.stage{height:100%;min-height:0;padding:0;gap:0;justify-content:flex-start;align-items:stretch}.cap,.island{display:none}.phone{width:100%;height:100%;min-height:0;border:0;border-radius:0;box-shadow:none}.status{height:44px;padding:4px 20px 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <p class="cap"><b>就活アプリ（名前未定）</b>モック　画面をタップして試せます</p>
+  <div class="phone">
+    <div class="island"></div>
+    <div class="status"><span>9:41</span><span class="tag">モック・ダミーデータ</span></div>
+    <div class="wrap" id="wrap">
+      <section class="scr on" id="s-diag"></section>
+      <section class="scr" id="s-load">
+        <div class="load">
+          <div class="spin"></div>
+          <h1>ロードマップを作っています</h1>
+          <p class="lead">答えてくれた内容をもとに、やることを並べています。</p>
+          <ul class="steps" id="loadList"><li>卒業までの期間を確認</li><li>今のステップを決める</li><li>今日やることを3つに絞る</li></ul>
+        </div>
+      </section>
+      <section class="scr" id="s-today"></section>
+      <section class="scr" id="s-road"></section>
+      <section class="scr" id="s-check">
+        <p class="date">企業へのメールや敬語の文</p>
+        <h1>日本語チェック</h1>
+        <p class="lead">送る前に貼り付けてください。直した文と理由を返します。</p>
+        <p class="sh"><label for="mail">チェックしたい文</label></p>
+        <textarea id="mail">件名：説明会について
+
+株式会社〇〇 人事部 様
+
+こんにちは。神戸電子専門学校のシンです。
+12月20日の説明会に行きたいです。
+参加できますか？
+よろしくお願いします。</textarea>
+        <button class="btn" id="doCheck" type="button" style="margin-top:16px">チェックする</button>
+        <div class="res" id="res" hidden>
+          <p class="sh">直した文（色が付いている所が変更点）</p>
+          <div class="group"><div class="out" id="out"></div></div>
+          <div class="btns"><button class="btn tint" id="copy" type="button">コピー</button><button class="btn tint" id="again" type="button">書き直す</button></div>
+          <p class="sh">直した理由（7か所）</p>
+          <div class="group" id="why"></div>
+          <p class="foot-note">モックなので、入力した文に関係なく同じ例を表示しています。本物はAIがチェックします。</p>
+        </div>
+      </section>
+    </div>
+    <nav class="tabs" id="tabs" hidden>
+      <button class="tab" data-go="today" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.5 2.5 4.9-5.2"/></svg>今日</button>
+      <button class="tab" data-go="road" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.3"/><circle cx="18" cy="6" r="2.3"/><path d="M8.3 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.7"/></svg>ロードマップ</button>
+      <button class="tab" data-go="check" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5V16.5H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M8.8 11l2.2 2.2 4.2-4.4"/></svg>日本語チェック</button>
+    </nav>
+    <div class="sheet" id="sheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+      <div class="grab"></div>
+      <h3 id="shTitle">先輩のアドバイス</h3>
+      <p class="lead" id="shSub"></p>
+      <div id="shBody"></div>
+      <button class="btn mt" id="shClose" type="button">閉じる</button>
+    </div></div>
+  </div>
+</div>
+<script>
+{
+const Q = [
+  {k:'grad', q:'卒業はいつの予定？', sub:'学校を卒業する年と月を選んでください', o:['2027年3月','2028年3月','2029年3月以降']},
+  {k:'job', q:'IT系のどんな仕事がしたい？', sub:'今の気持ちで大丈夫です', o:['Webエンジニア','ゲームプログラマー','インフラ・クラウド','AI・データ','まだ決めていない']},
+  {k:'jp', q:'日本語のレベルは？', sub:'JLPTの結果に一番近いもの', o:['N1','N2','N3','それ以外・まだ受けていない']},
+  {k:'doing', q:'今やっていることは？', sub:'いくつ選んでもOK', multi:true, o:['自己分析','業界・企業研究','ポートフォリオ作り','説明会に参加','ES・履歴書','面接練習','まだ何もしていない']}
+];
+const STEPS = [
+  {n:'自己分析', when:'2026年12月', what:['頑張ったことを書き出す','日本で働きたい理由を言葉にする','得意なこと・苦手なことを整理する'], adv:{a:'A', who:'先輩A', meta:'留学生・2026年卒・Web制作会社', t:'最初は完璧に書かなくて大丈夫。アルバイトの話でも、面接ではちゃんと評価されました。'}},
+  {n:'業界・企業研究', when:'2027年1月', what:['IT業界の仕事の種類（Web、ゲーム、インフラ、AIなど）を知る','気になる会社を5社リストにする','留学生の採用実績を調べる'], adv:{a:'B', who:'先輩B', meta:'留学生・2025年卒・ソフトウェア会社', t:'会社のサイトの「採用情報」に、留学生の先輩の記事があるか見るのがおすすめです。'}},
+  {n:'ポートフォリオ作り', when:'2027年1〜3月', what:['授業の課題から、見せたい作品を選ぶ','GitHubにまとめて、READMEを書く','作品について1分で説明できるようにする'], adv:{a:'C', who:'先輩C', meta:'2026年卒・Webエンジニア', t:'作品は1つでいいので、READMEをちゃんと書きました。面接でそれを見ながら話せたのが大きかったです。'}},
+  {n:'説明会・インターン', when:'2027年3〜4月', what:['説明会を予約する','質問を準備する','参加したらお礼のメールを送る'], adv:{a:'C', who:'先輩C', meta:'2026年卒・Webエンジニア', t:'質問を1つでもすると、名前を覚えてもらえることがあります。'}},
+  {n:'ES・履歴書', when:'2027年4〜5月', what:['自己PRを書く','志望動機を会社ごとに直す','日本語チェックをしてから出す'], adv:{a:'A', who:'先輩A', meta:'留学生・2026年卒・Web制作会社', t:'同じ文を全部の会社に出すと、すぐ分かります。最後の2行だけでも会社ごとに変えました。'}},
+  {n:'面接・コーディングテスト', when:'2027年5〜7月', what:['よく聞かれる質問に答える練習','コーディングテストの練習問題を解く','作品を見せながら説明する練習'], adv:{a:'B', who:'先輩B', meta:'留学生・2025年卒・ソフトウェア会社', t:'敬語が少し違っても、ゆっくりはっきり話す方が大事でした。技術の質問は、分からないことを正直に言っても大丈夫でした。'}},
+  {n:'内定', when:'2027年夏〜', what:['内定の連絡に返事をする','在留資格の手続きを学校の窓口で確認する'], adv:{a:'C', who:'先輩C', meta:'2026年卒・Webエンジニア', t:'返事の期限は必ずメモ。迷ったら先生に相談してから返しました。'}}
+];
+const TASKS = [
+  [{t:'今までで頑張ったことを3つ書き出す', m:15, help:'adv'},{t:'「なぜ日本で働きたいか」を3行で書く', m:10, help:'adv'},{t:'説明会の申し込みメールを書いて、日本語チェックする', m:10, help:'check'}],
+  [{t:'気になるIT企業を1社選んで、何をしている会社かメモする', m:20, help:'adv'},{t:'「{job}」の仕事内容を調べて3行でまとめる', m:15, help:'adv'},{t:'説明会の申し込みメールを書いて、日本語チェックする', m:10, help:'check'}],
+  [{t:'授業の課題から、見せたい作品を1つ選ぶ', m:15, help:'adv'},{t:'作品のREADMEに「何を作ったか・使った技術・工夫した点」を書く', m:25, help:'adv'},{t:'READMEの説明文を日本語チェックする', m:10, help:'check'}],
+  [{t:'気になる会社の説明会を1つ予約する', m:10, help:'adv'},{t:'説明会で聞きたい質問を3つ考える', m:15, help:'adv'},{t:'予約のお礼メールを書いて、日本語チェックする', m:10, help:'check'}],
+  [{t:'ESの「自己PR」を200字で書く（作品の話を入れる）', m:25, help:'adv'},{t:'書いた自己PRを日本語チェックする', m:10, help:'check'},{t:'先輩のESのポイントを読む', m:10, help:'adv'}],
+  [{t:'「学生時代に頑張ったこと」を声に出して3回練習する', m:15, help:'adv'},{t:'コーディングテストの練習問題を1問解く', m:30, help:'adv'},{t:'面接日程の返信メールを書いて、日本語チェックする', m:10, help:'check'}]
+];
+const FIX = [
+  ['件名：'],['12月20日 会社説明会 参加のお願い（神戸電子専門学校 シン）',1],['\n\n株式会社〇〇\n'],['人事部 採用ご担当者様',1],['\n\n'],['お世話になっております',1],['。神戸電子専門学校 1年の'],['シンと申します',1],['。\n'],['12月20日に開催される会社説明会に、参加させていただきたく、ご連絡いたしました',1],['。\n'],['参加は可能でしょうか',1],['。\n'],['お忙しいところ恐縮ですが、よろしくお願いいたします',1],['。\n\n'],['――――――――\n神戸電子専門学校 1年　シン\nメール：shin@example.com',1]
+];
+const WHY = [
+  ['件名に「何の用か」と「誰か」を書く','会社には毎日たくさんメールが来ます。件名だけで分かるようにします。'],
+  ['「様」→「採用ご担当者様」','相手の名前が分からないときの書き方です。'],
+  ['「こんにちは」→「お世話になっております」','会社へのメールは、このあいさつで始めます。'],
+  ['「シンです」→「シンと申します」','自分のことを、ていねいに言う形です。'],
+  ['「行きたいです」→「参加させていただきたく」','お願いするときの、ていねいな言い方です。'],
+  ['「よろしくお願いします」→「お願いいたします」','「いたします」の方が、よりていねいです。'],
+  ['最後に署名を入れる','名前・学校・連絡先を書くと、相手が返事をしやすくなります。']
+];
+const CHEV = '<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg>';
+const BACK = '<svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg>';
+const S = {i:0, ans:{grad:null, job:null, jp:null, doing:[]}, done:{}, cur:0, open:-1};
+const $ = id => document.getElementById(id);
+const wrap = $('wrap');
+
+const show = name => {
+  for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === 's-' + name);
+  $('tabs').hidden = name === 'diag' || name === 'load';
+  for (const t of document.querySelectorAll('.tab')) t.classList.toggle('on', t.dataset.go === name);
+  wrap.scrollTop = 0;
+  if (name === 'today') renderToday();
+  if (name === 'road') renderRoad();
+};
+
+const renderDiag = () => {
+  const q = Q[S.i], v = S.ans[q.k];
+  const has = q.multi ? v.length > 0 : v !== null;
+  $('s-diag').innerHTML = `
+    <div class="nav">${S.i > 0 ? `<button type="button" class="back" data-act="back">${BACK}戻る</button>` : '<span class="count">現状診断</span>'}<span class="count">${S.i + 1} / ${Q.length}</span></div>
+    <div class="prog"><i style="width:${(S.i + 1) / Q.length * 100}%"></i></div>
+    <h1>${q.q}</h1><p class="lead">${q.sub}</p>
+    <div class="group" style="margin-top:22px">${q.o.map((o, j) => `<button type="button" class="row opt" data-j="${j}" aria-pressed="${q.multi ? v.includes(o) : v === o}"><span>${o}</span><span class="tick"></span></button>`).join('')}</div>
+    <button type="button" class="btn mt" data-act="next"${has ? '' : ' disabled'}>${S.i === Q.length - 1 ? 'ロードマップを作る' : '次へ'}</button>`;
+};
+
+$('s-diag').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const q = Q[S.i];
+  if (b.dataset.j !== undefined) {
+    const o = q.o[+b.dataset.j];
+    if (q.multi) {
+      let v = S.ans[q.k];
+      const none = 'まだ何もしていない';
+      if (o === none) v = v.includes(none) ? [] : [none];
+      else { v = v.filter(x => x !== none); v = v.includes(o) ? v.filter(x => x !== o) : [...v, o]; }
+      S.ans[q.k] = v;
+    } else S.ans[q.k] = o;
+    renderDiag();
+  } else if (b.dataset.act === 'back') { S.i--; renderDiag(); }
+  else if (b.dataset.act === 'next') {
+    if (S.i < Q.length - 1) { S.i++; renderDiag(); wrap.scrollTop = 0; }
+    else finishDiag();
+  }
+});
+
+const finishDiag = () => {
+  const map = {'自己分析':1, '業界・企業研究':2, 'ポートフォリオ作り':3, '説明会に参加':4, 'ES・履歴書':5, '面接練習':5};
+  S.cur = Math.min(5, Math.max(0, ...S.ans.doing.map(d => map[d] || 0)));
+  S.open = S.cur;
+  S.done = {};
+  show('load');
+  const lis = [...$('loadList').children];
+  lis.forEach((li, k) => { li.classList.remove('on'); setTimeout(() => li.classList.add('on'), 350 + k * 450); });
+  setTimeout(() => show('today'), 1900);
+};
+
+const tasks = () => TASKS[Math.min(S.cur, TASKS.length - 1)].map(t => ({...t, t: t.t.replace('{job}', S.ans.job === 'まだ決めていない' ? '気になるIT職種' : (S.ans.job || 'Webエンジニア'))}));
+
+const renderToday = () => {
+  const d = new Date(), ts = tasks(), st = STEPS[S.cur];
+  const n = ts.filter((_, k) => S.done[k]).length;
+  const left = ts.reduce((a, t, k) => a + (S.done[k] ? 0 : t.m), 0);
+  const C = 2 * Math.PI * 28;
+  $('s-today').innerHTML = `
+    <p class="date">${d.getMonth() + 1}月${d.getDate()}日 ${'日月火水木金土'[d.getDay()]}曜日</p>
+    <h1>今日やること</h1>
+    <div class="group sum" style="margin-top:14px">
+      <svg class="ring" viewBox="0 0 68 68" aria-hidden="true"><circle class="bg" cx="34" cy="34" r="28"/><circle class="fg" cx="34" cy="34" r="28" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - n / ts.length)}"/></svg>
+      <div><b>${n} / ${ts.length} 完了</b><span>${n === ts.length ? '今日の分は終わりました' : `残りはだいたい${left}分`}</span></div>
+    </div>
+    <p class="sh">タスク</p>
+    <div class="group">${ts.map((t, k) => `<div class="row task${S.done[k] ? ' done' : ''}">
+      <button type="button" class="chk" data-k="${k}" aria-pressed="${!!S.done[k]}" aria-label="完了にする"></button>
+      <div class="tx"><p>${t.t}</p><div class="meta">${st.n}・目安 ${t.m}分</div>
+      ${t.help === 'check' ? '<button type="button" class="link" data-go="check">日本語チェックを開く</button>' : '<button type="button" class="link" data-adv="1">困ったら先輩のアドバイス</button>'}</div>
+    </div>`).join('')}</div>
+    <div class="group ok"${n === ts.length ? '' : ' hidden'}><span class="ic"></span><div><b>今日はここまででOK</b><span>残りの時間は、授業の課題や休けいに使ってください。</span></div></div>
+    <p class="sh">今のステップ</p>
+    <div class="group"><button type="button" class="row" data-go="road"><span class="tile">${S.cur + 1}</span><span class="rowtx">${st.n}<small>全${STEPS.length}ステップ中 ${S.cur + 1}番目・目安 ${st.when}</small></span>${CHEV}</button></div>`;
+};
+
+$('s-today').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.k !== undefined) { S.done[b.dataset.k] = !S.done[b.dataset.k]; renderToday(); }
+  else if (b.dataset.adv) openSheet();
+});
+
+const advHTML = a => `<div class="adv"><div class="who"><span class="av">${a.a}</span><span><b>${a.who}</b><small>${a.meta}</small></span></div><p>${a.t}</p></div>`;
+
+const renderRoad = () => {
+  $('s-road').innerHTML = `
+    <p class="date">${S.ans.grad || '2028年3月'}卒業まで</p>
+    <h1>ロードマップ</h1>
+    <p class="lead">ステップをタップすると、やることと先輩のアドバイスが見られます。</p>
+    <ol class="road">${STEPS.map((s, k) => `<li class="${k < S.cur ? 'done' : k === S.cur ? 'now' : ''}">
+      <span class="dot">${k < S.cur ? '✓' : k + 1}</span>
+      <button type="button" class="shead" data-s="${k}" aria-expanded="${S.open === k}"><b>${s.n}${k === S.cur ? '<span class="now-badge">今ここ</span>' : ''}</b><span>${s.when}</span></button>
+      ${S.open === k ? `<div class="group sbody"><ul>${s.what.map(w => `<li>${w}</li>`).join('')}</ul>${advHTML(s.adv)}</div>` : ''}
+    </li>`).join('')}</ol>
+    <p class="foot-note" style="margin-left:0">時期と先輩のコメントはダミーです。</p>`;
+};
+
+$('s-road').addEventListener('click', e => {
+  const b = e.target.closest('.shead');
+  if (!b) return;
+  const k = +b.dataset.s;
+  S.open = S.open === k ? -1 : k;
+  renderRoad();
+});
+
+const openSheet = () => {
+  const s = STEPS[S.cur];
+  $('shSub').textContent = `「${s.n}」のステップで、先輩がしたこと`;
+  $('shBody').innerHTML = advHTML(s.adv) + `<p class="sh" style="margin-left:0">やることのヒント</p><div class="group">${s.what.map(w => `<div class="row">${w}</div>`).join('')}</div>`;
+  $('sheet').hidden = false;
+  $('shClose').focus();
+};
+const closeSheet = () => { $('sheet').hidden = true; };
+$('shClose').addEventListener('click', closeSheet);
+$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go]');
+  if (b) show(b.dataset.go);
+});
+
+$('doCheck').addEventListener('click', () => {
+  $('out').innerHTML = FIX.map(([t, c]) => {
+    const s = t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    return c ? `<mark>${s}</mark>` : s;
+  }).join('');
+  $('why').innerHTML = WHY.map(([h, p]) => `<div class="row why"><b>${h}</b><span>${p}</span></div>`).join('');
+  $('res').hidden = false;
+  $('res').scrollIntoView({behavior: 'smooth', block: 'start'});
+});
+$('again').addEventListener('click', () => { $('res').hidden = true; wrap.scrollTop = 0; $('mail').focus(); });
+$('copy').addEventListener('click', async () => {
+  const b = $('copy');
+  try { await navigator.clipboard.writeText(FIX.map(x => x[0]).join('')); b.textContent = 'コピーしました'; }
+  catch (err) { b.textContent = 'コピーできませんでした'; }
+  setTimeout(() => { b.textContent = 'コピー'; }, 1800);
+});
+
+renderDiag();
+}
+</script>
+</body>
+</html>
