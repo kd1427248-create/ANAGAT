@@ -100,6 +100,14 @@ summary::-webkit-details-marker{display:none}
 .mic{width:76px;height:76px}
 #clock{font-size:26px}
 .bubble{font-size:16px}
+.err{color:var(--red);font-size:14px;text-align:center}
+.err:empty{display:none}
+button.danger{color:var(--red)}
+button.right{float:right;margin-right:0}
+.mine{display:flex;align-items:center;gap:8px;border-top:1px solid var(--sep);margin-top:10px;padding-top:6px;font-size:14px}
+.mine span{flex:1}
+.ex{font-size:13px}
+.lead button{font-size:14px;min-height:0;padding:0 4px}
 </style>
 </head>
 <body>
@@ -121,7 +129,7 @@ const QS=[
  ['技術','これまでに作ったものを教えてください。','どのような点を、なぜ工夫したのですか？'],
  ['技術','使ったことのある言語やツールは何ですか？','その中で一番得意なものと、その理由は何ですか？'],
  ['技術','チーム開発での役割を教えてください。','意見が合わなかったとき、どうしましたか？']];
-const WORDS=[['御社','おんしゃ','your company（話すとき）','သင့်ကုမ္ပဏီ（ပြောရာတွင်）'],['貴社','きしゃ','your company（書くとき）','သင့်ကုမ္ပဏီ（ရေးရာတွင်）'],['弊社','へいしゃ','our company（へりくだる）','ကျွန်ုပ်တို့ကုမ္ပဏီ'],['伺う','うかがう','to ask / to visit（謙譲語）','မေးမြန်းသည်၊ လာရောက်သည်'],['拝見する','はいけんする','to look at（謙譲語）','ကြည့်ရှုသည်']];
+const WORDS=[['御社','おんしゃ','your company（話すとき）','သင့်ကုမ္ပဏီ（ပြောရာတွင်）','御社の事業内容に興味があります。'],['貴社','きしゃ','your company（書くとき）','သင့်ကုမ္ပဏီ（ရေးရာတွင်）','貴社の募集を拝見し、応募いたしました。'],['弊社','へいしゃ','our company（へりくだる）','ကျွန်ုပ်တို့ကုမ္ပဏီ','弊社では、そのように対応しております。（会社の人が使う言葉）'],['伺う','うかがう','to ask / to visit（謙譲語）','မေးမြန်းသည်၊ လာရောက်သည်','明日の10時に伺います。'],['拝見する','はいけんする','to look at（謙譲語）','ကြည့်ရှုသည်','ホームページを拝見しました。']];
 /* 判定ルール: [条件, 良かった点, 改善点] 各 {ja,my,en} */
 const RULES=[
  [t=>t.length>=60,
@@ -167,19 +175,19 @@ const V={
   ${STEPS.map((s,i)=>`<div class="card"><div class="q"><span class="num">${i+1}</span>${s[0]}</div>${`<div class="seg">${['済','途中','未'].map(v=>`<button data-a="pick" data-i="${i}" data-v="${v}" class="${draft[i]===v?'on':''}" aria-pressed="${draft[i]===v}">${v}</button>`).join('')}</div>`}</div>`).join('')}
   <button class="main" data-a="done" ${draft.includes(null)?'disabled':''}>ロードマップを見る</button>`},
  road:()=>{const now=S.diag.findIndex(v=>v!=='済');const n=S.diag.filter(v=>v==='済').length;const C=2*Math.PI*36;
-  return `<h1>ロードマップ</h1><p class="lead">今の位置と、次の一歩が分かります。</p>
+  return `<h1>ロードマップ</h1><p class="lead">今の位置と、次の一歩が分かります。<button class="link" data-a="rediag">診断をやり直す</button></p>
   <div class="card hero"><svg class="ring" viewBox="0 0 84 84" role="img" aria-label="${n}/${STEPS.length} 完了"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-n/STEPS.length)}" transform="rotate(-90 42 42)" ${n?'':'style="opacity:0"'}/><text x="42" y="49" text-anchor="middle">${n}/${STEPS.length}</text></svg><div><p><b>${n===STEPS.length?'すべて完了です':n?'順調に進んでいます':'ここから始めましょう'}</b></p><p class="sub">ひとつずつで大丈夫です。</p></div></div>
   ${now<0?'':`<div class="card nowcard"><span class="pill o">今ここ</span><p style="font-size:20px;font-weight:700;margin-top:8px">${STEPS[now][0]}</p><p class="sub">次の一歩：${STEPS[now][1]}</p><button class="main" data-a="tab" data-v="prac">面接の練習をする</button></div>`}
   <h2>全体の流れ（タップで詳しく）</h2><ol class="tl">${STEPS.map((s,i)=>{const c=S.diag[i]==='済'?'done':i===now?'now':'';return `<li class="${c}"><span class="num">${c==='done'?'✓':i+1}</span><details class="card" ${i===now?'open':''}><summary><b>${s[0]}</b><span class="sp"></span><span class="pill ${c==='done'?'g':c==='now'?'o':''}">${i===now?'今ここ':S.diag[i]}</span></summary><p class="sub">${s[1]}</p><p class="quote">先輩の例：${s[2]}</p></details></li>`}).join('')}</ol>
-  <button class="link" data-a="rediag">診断をやり直す</button>`},
+  `},
  prac:()=>{const list=questions();if(qi>=list.length)qi=0;const q=list[qi];const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   return `<h1>面接ボイス練習</h1><p class="lead">声か文字で答えると、母語でフィードバックが読めます。</p>${seg('cat',['すべて','基本','技術','追加'].map(c=>[c,c]),cat)}
   ${q?`<p class="sub" style="margin-top:16px">質問 ${qi+1} / ${list.length}　<span class="pill">${q[0]}</span></p><div class="ask"><span class="ava">面接</span><div class="bubble">${esc(q[1])}</div></div>
   <div class="stagebox"><div id="clock">${mmss()}</div>${SR?`<button class="mic ${rec?'rec':''}" data-a="mic" aria-label="${rec?'録音を止める':'声で答える'}">${rec?ICON.stop:ICON.mic}</button><p class="sub">${rec?'聞いています… 押すと止まります':'押して声で答える'}</p>`:'<p class="sub">このブラウザは音声入力に対応していません。下に入力してください。</p>'}<p class="sub" id="micmsg" role="status"></p></div>
   <textarea id="ans" aria-label="あなたの答え" placeholder="ここに答えの文字が出ます。直接入力もできます。">${esc(answer)}</textarea>
-  <button class="main" data-a="fb">フィードバックを見る</button>
+  <button class="main" data-a="fb">フィードバックを見る</button><p class="err" id="fbmsg" role="alert"></p>
   <div style="text-align:center"><button class="link" data-a="next">次の質問へ ›</button></div>`:'<div class="card empty sub">このカテゴリの質問はまだありません。下で追加してください。</div>'}
-  <h2>自分の質問を追加（会社ごとの準備に）</h2><div class="card"><input id="newq" aria-label="追加する質問" placeholder="例：株式会社〇〇の一次面接の質問"><button class="sec" data-a="addq">追加する</button></div>
+  <h2>自分の質問を追加（会社ごとの準備に）</h2><div class="card"><input id="newq" aria-label="追加する質問" placeholder="例：株式会社〇〇の一次面接の質問"><button class="sec" data-a="addq">追加する</button>${S.extra.map((x,i)=>`<div class="mine"><span>${esc(x)}</span><button class="link danger" data-a="delq" data-i="${i}">削除</button></div>`).join('')}</div>
   <p class="sub">音声入力はブラウザの機能を使います。ブラウザによっては音声が提供元に送られます。</p>`},
  fb:()=>{const L=S.lang,good=[],fix=[];RULES.forEach(r=>(r[0](fb.a)?good:fix).push(r[0](fb.a)?r[1]:r[2]));
   const list=(a,c,m)=>a.map(g=>`<div class="point ${c}"><i>${m}</i><div lang="${L}">${g[L]}</div></div>`).join('')||'<p class="sub">—</p>';
@@ -195,10 +203,10 @@ const V={
   <p class="sub">この版の判定は、長さ・理由・具体例・文末を見る簡単なルールです（AIは未接続）。</p>`},
  memo:()=>`<h1>メモと活動記録</h1><p class="lead">答え、会社の予定、面接の言葉をまとめて見られます。</p>${seg('mtab',[['notes','質問と答え'],['plans','予定'],['words','言葉']],mtab)}${M[mtab]()}`};
 const M={
- notes:()=>[...S.notes].sort((a,b)=>b.pin-a.pin).map(n=>`<div class="card">${n.pin?'<span class="pill o">固定</span>':''}<p><b>${esc(n.q)}</b></p><p class="sub">${esc(n.a)}</p><button class="link" data-a="pin" data-i="${n.id}">${n.pin?'固定を外す':'上に固定'}</button><button class="link" data-a="del" data-k="notes" data-i="${n.id}">削除</button></div>`).join('')||'<div class="card empty"><p><b>まだメモがありません</b></p><p class="sub">面接練習のあとに保存できます。</p><button class="main" data-a="tab" data-v="prac">練習する</button></div>',
- plans:()=>`${[...S.plans].sort((a,b)=>a.date.localeCompare(b.date)).map(p=>`<div class="card"><div class="row"><b>${esc(p.name)}</b><span class="sp"></span><button data-a="toggle" data-i="${p.id}" class="pill ${p.done?'g':'o'}">${p.done?'✓ 済':'予定'}</button></div><p class="sub">${esc(p.type)}　${esc(p.date)}</p><button class="link" data-a="del" data-k="plans" data-i="${p.id}">削除</button></div>`).join('')}
+ notes:()=>[...S.notes].sort((a,b)=>b.pin-a.pin).map(n=>`<div class="card">${n.pin?'<span class="pill o">固定</span>':''}<p><b>${esc(n.q)}</b></p><p class="sub">${esc(n.a)}</p><button class="link" data-a="pin" data-i="${n.id}">${n.pin?'固定を外す':'上に固定'}</button><button class="link danger right" data-a="del" data-k="notes" data-i="${n.id}">削除</button></div>`).join('')||'<div class="card empty"><p><b>まだメモがありません</b></p><p class="sub">面接練習のあとに保存できます。</p><button class="main" data-a="tab" data-v="prac">練習する</button></div>',
+ plans:()=>`${[...S.plans].sort((a,b)=>a.done-b.done||String(a.date).localeCompare(String(b.date))).map(p=>`<div class="card"><div class="row"><b>${esc(p.name)}</b><span class="sp"></span><button data-a="toggle" data-i="${p.id}" class="pill ${p.done?'g':'o'}">${p.done?'✓ 済':'予定'}</button></div><p class="sub">${esc(p.type)}　${esc(p.date)}</p><button class="link danger right" data-a="del" data-k="plans" data-i="${p.id}">削除</button></div>`).join('')}
   <div class="card"><b>予定を追加</b><label for="pn">会社名</label><input id="pn" placeholder="株式会社〇〇"><label for="pt">種類</label><select id="pt"><option>説明会</option><option>インターン</option><option>面接</option></select><label for="pd">日付</label><input id="pd" type="date"><button class="main" data-a="addp">追加する</button></div>`,
- words:()=>WORDS.map(w=>`<div class="card word"><ruby>${w[0]}<rt>${w[1]}</rt></ruby><div><p class="sub">${w[2]}</p><p class="sub" lang="my">${w[3]}</p></div></div>`).join('')};
+ words:()=>WORDS.map(w=>`<div class="card word"><ruby>${w[0]}<rt>${w[1]}</rt></ruby><div><p class="sub">${w[2]}</p><p class="sub" lang="my">${w[3]}</p><p class="ex">例：${w[4]}</p></div></div>`).join('')};
 
 let shown='';
 function render(){
@@ -214,7 +222,8 @@ const A={
  tab:d=>go(d.v),
  mtab:d=>{mtab=d.v;render()},
  cat:d=>{stopRec();cat=d.v;qi=0;answer='';sec=0;render()},
- next:()=>{stopRec();qi=(qi+1)%questions().length;answer='';sec=0;render()},
+ next:()=>{stopRec();qi=(qi+1)%questions().length;answer='';sec=0;render();scrollTo(0,0)},
+ delq:d=>{if(!confirm('この質問を削除しますか？'))return;stopRec();S.extra.splice(+d.i,1);save();qi=0;answer='';sec=0;render()},
  addq:()=>{const v=$('newq').value.trim();if(!v)return;stopRec();S.extra.push(v);save();cat='追加';qi=S.extra.length-1;answer='';sec=0;render();scrollTo(0,0)},
  mic:()=>{
   if(rec){stopRec();render();return}
@@ -226,7 +235,7 @@ const A={
   rec.onend=()=>{stopRec();render();if(err&&err!=='aborted')$('micmsg').textContent='音声入力が使えませんでした（'+err+'）。マイクの許可を確認するか、入力してください。'};
   try{rec.start()}catch(e){rec=null;$('micmsg').textContent='音声入力を開始できませんでした。入力してください。';return}
   timer=setInterval(()=>{sec++;const c=$('clock');if(c)c.textContent=mmss()},1000);render()},
- fb:()=>{const q=questions()[qi],a=answer.trim();if(!a){$('micmsg').textContent='先に答えを話すか、入力してください。';return}fb={q:q[1],a,deep:q[2],saved:false};go('fb')},
+ fb:()=>{const q=questions()[qi],a=answer.trim();if(!a){$('fbmsg').textContent='先に答えを話すか、入力してください。';return}fb={q:q[1],a,deep:q[2],saved:false};go('fb')},
  lang:d=>{S.lang=d.v;save();render()},
  keep:()=>{S.notes.push({id:uid(),q:fb.q,a:fb.a,pin:0});save();fb.saved=true;render()},
  pin:d=>{const n=S.notes.find(x=>x.id===d.i);n.pin=n.pin?0:1;save();render()},
